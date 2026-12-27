@@ -1,0 +1,29 @@
+{
+	"$schema": "https://acode.app/schema/plugin/v0.1.0.json",
+	"id": "acode.plugin.feeds",
+	"name": "Feeds",
+	"version": "1.0.1",
+	"main": "dist/main.js",
+	"icon": "icon.png",
+	"readme": "readme.md",
+	"changelogs": "changelogs.md",
+	"minVersionCode": 1002,
+	"price": 0,
+	"license": "MIT",
+	"keywords": [
+		"feeds",
+		"rss",
+		"blogs",
+		"news",
+		"ai",
+		"tech",
+		"programming",
+		"android",
+		"ios"
+	],
+	"author": {
+		"name": "Ajit Kumar",
+		"email": "me@ajitkumar.dev",
+		"github": "deadlyjack"
+	}
+}

@@ -1,0 +1,6 @@
+{
+	"formatter": { "indentStyle": "tab" },
+	"assist": { "actions": { "source": { "organizeImports": "on" } } },
+	"linter": { "enabled": true },
+	"files": { "includes": ["**", "!dist", "!node_modules", "!**/*.svg"] }
+}

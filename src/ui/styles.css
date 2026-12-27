@@ -1,0 +1,470 @@
+.feeds-plugin-root {
+	height: 100%;
+	min-height: 0;
+}
+
+body.feeds-plugin-unseen #sidebar [data-id="acode.plugin.feeds"] {
+	background-image: radial-gradient(
+		circle at 28px 12px,
+		var(--active-color) 3px,
+		transparent 3.5px
+	);
+}
+
+/* Acode's notifications have less room for the icon than its sidebar. */
+.notification-icon .icon.feeds-plugin-icon::before {
+	display: block;
+	width: 20px;
+	height: 20px;
+}
+
+.feeds-plugin {
+	/* Fades rows by color: many opacity layers made Android draw rows over each other. */
+	--faded: color-mix(
+		in srgb,
+		var(--primary-text-color) 62%,
+		var(--primary-color)
+	);
+	--line: color-mix(in srgb, var(--primary-text-color) 10%, transparent);
+	/* Headlines are 1rem and everything around them this size, so rows look alike. */
+	--small: 0.86rem;
+	--side: 14px;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	color: var(--primary-text-color);
+	container-type: inline-size;
+}
+
+.feeds-plugin button {
+	margin: 0;
+	border: none;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.feeds-plugin :is(button, input):focus-visible {
+	outline: 2px solid var(--active-color);
+	outline-offset: -2px;
+}
+
+.feeds-plugin header {
+	display: flex;
+	align-items: center;
+	padding-block: 4px 0;
+	padding-inline: var(--side) 6px;
+}
+
+.feeds-plugin h2 {
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+	overflow: hidden;
+	font-size: 1.1rem;
+	font-weight: 600;
+	line-height: 1.25;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.feeds-plugin header .icon {
+	flex: none;
+	width: 36px;
+	height: 40px;
+	border-radius: 8px;
+	color: var(--faded);
+	font-size: 1.15em;
+}
+
+.feeds-plugin header .icon:active,
+.feeds-plugin header [aria-expanded="true"] {
+	background: var(--line);
+	color: inherit;
+}
+
+/* Acode styles every field in its sidebar by id. */
+#sidebar .feeds-plugin input {
+	flex: none;
+	box-sizing: border-box;
+	width: calc(100% - 2 * var(--side));
+	height: 36px;
+	margin: 2px var(--side) 4px;
+	padding: 0 10px;
+	border: none;
+	border-radius: 8px;
+	background: var(--line);
+	color: inherit;
+	/* iOS zooms the page when a smaller field gets focus. */
+	font-size: 16px;
+}
+
+#sidebar .feeds-plugin input::placeholder {
+	color: var(--faded);
+	opacity: 1;
+}
+
+.feeds-plugin .topics {
+	display: flex;
+	flex: none;
+	gap: 18px;
+	padding: 0 var(--side);
+	overflow-x: auto;
+	border-bottom: 1px solid var(--line);
+	scrollbar-width: none;
+	/* Shows that there are more topics past the edges. */
+	-webkit-mask-image: linear-gradient(
+		var(--fade-to, to right),
+		transparent,
+		#000 var(--side),
+		#000 calc(100% - 28px),
+		transparent
+	);
+	mask-image: linear-gradient(
+		var(--fade-to, to right),
+		transparent,
+		#000 var(--side),
+		#000 calc(100% - 28px),
+		transparent
+	);
+}
+
+.feeds-plugin[dir="rtl"] .topics {
+	--fade-to: to left;
+}
+
+/* Lets the last topic scroll clear of the fade. */
+.feeds-plugin .topics::after {
+	flex: none;
+	width: 1px;
+	content: "";
+}
+
+.feeds-plugin .topics::-webkit-scrollbar {
+	display: none;
+}
+
+.feeds-plugin .topics button {
+	position: relative;
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 4px;
+	height: 36px;
+	padding: 0;
+	border-block: 2px solid transparent;
+	color: var(--faded);
+	font-size: var(--small);
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+/* Fills the gaps between the short names, so that thumbs hit them. */
+.feeds-plugin .topics button::before {
+	position: absolute;
+	inset: -2px -9px;
+	content: "";
+}
+
+.feeds-plugin .topics button[aria-pressed="true"] {
+	border-bottom-color: var(--active-color);
+	color: inherit;
+}
+
+.feeds-plugin svg {
+	width: 1.25em;
+	height: 1.25em;
+}
+
+.feeds-plugin .articles {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: none;
+}
+
+.feeds-plugin .pull {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	transition: height 0.2s ease-out;
+}
+
+.feeds-plugin .pulling {
+	transition: none;
+}
+
+.feeds-plugin .pull span {
+	width: 32px;
+	height: 32px;
+	font-size: 1.4em;
+	line-height: 32px;
+	text-align: center;
+	opacity: 0.4;
+}
+
+.feeds-plugin .pull :is(.ready, .refreshing) {
+	opacity: 1;
+}
+
+.feeds-plugin .pull .refreshing {
+	animation: feeds-plugin-spin 1s linear infinite;
+}
+
+.feeds-plugin .status {
+	margin: 0;
+	padding: 10px var(--side) 0;
+	color: var(--faded);
+	font-size: var(--small);
+	line-height: 1.4;
+}
+
+.feeds-plugin ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	animation: feeds-plugin-appear 0.2s ease-out;
+}
+
+.feeds-plugin .article {
+	position: relative;
+	padding: 10px var(--side) 4px;
+}
+
+.feeds-plugin .article + .article::before {
+	position: absolute;
+	top: 0;
+	inset-inline: var(--side);
+	height: 1px;
+	background: var(--line);
+	content: "";
+}
+
+.feeds-plugin .article:has(.open:active) {
+	background: var(--line);
+}
+
+.feeds-plugin .article img {
+	display: none;
+	border-radius: 8px;
+	background: var(--line);
+	object-fit: cover;
+}
+
+.feeds-plugin .lead img {
+	display: block;
+	width: 100%;
+	margin-block: 2px 8px;
+	aspect-ratio: 2 / 1;
+}
+
+.feeds-plugin .open {
+	display: block;
+	width: 100%;
+	padding: 0;
+	text-align: start;
+}
+
+/* Makes the whole row open the article, except the save button above it. */
+.feeds-plugin .open::after {
+	position: absolute;
+	inset: 0;
+	content: "";
+}
+
+.feeds-plugin .title {
+	display: -webkit-box;
+	overflow: hidden;
+	font-size: 1rem;
+	font-weight: 500;
+	line-height: 1.36;
+	overflow-wrap: anywhere;
+	text-wrap: pretty;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 4;
+}
+
+/* Follows the panel and not the headline, to share one edge with the source. */
+.feeds-plugin[dir="ltr"] .title {
+	text-align: left;
+}
+
+.feeds-plugin[dir="rtl"] .title {
+	text-align: right;
+}
+
+.feeds-plugin .read .title {
+	color: var(--faded);
+}
+
+.feeds-plugin .details {
+	display: flex;
+	align-items: center;
+	min-height: 30px;
+	color: var(--faded);
+	font-size: var(--small);
+}
+
+.feeds-plugin .new {
+	flex: none;
+	width: 6px;
+	height: 6px;
+	margin-inline-end: 6px;
+	border-radius: 50%;
+	background: var(--active-color);
+}
+
+.feeds-plugin .source {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.feeds-plugin .age {
+	flex: none;
+}
+
+.feeds-plugin .age:first-child::first-letter,
+.feeds-plugin .new + .age::first-letter {
+	text-transform: uppercase;
+}
+
+.feeds-plugin .source + .age::before {
+	margin-inline: 5px;
+	content: "·";
+}
+
+.feeds-plugin .save {
+	position: relative;
+	z-index: 1;
+	display: grid;
+	flex: none;
+	width: 40px;
+	height: 40px;
+	/* Keeps a full touch target without making the row taller. */
+	margin-block: -5px;
+	margin-inline: auto -12px;
+	padding: 0;
+	place-items: center;
+}
+
+.feeds-plugin .save[aria-pressed="true"] {
+	color: var(--primary-text-color);
+}
+
+.feeds-plugin .save:active svg {
+	transform: scale(0.85);
+}
+
+.feeds-plugin .status .retry {
+	/* Reaches a comfortable touch size, above the first article. */
+	position: relative;
+	z-index: 1;
+	margin: -10px -8px;
+	padding: 10px 8px;
+	color: var(--primary-text-color);
+	font-weight: 600;
+}
+
+.feeds-plugin .message {
+	margin: 0;
+	padding: 64px 24px;
+	color: var(--faded);
+	font-size: 1rem;
+	line-height: 1.45;
+	text-align: center;
+	text-wrap: balance;
+}
+
+.feeds-plugin .message .retry {
+	display: block;
+	min-height: 40px;
+	margin: 16px auto 0;
+	padding: 0 18px;
+	border-radius: 20px;
+	background: var(--line);
+	color: var(--primary-text-color);
+	font-size: var(--small);
+	font-weight: 600;
+}
+
+/* One animation for all rows, because Android draws many opacity layers badly. */
+.feeds-plugin .skeleton {
+	animation: feeds-plugin-pulse 0.9s ease-in-out infinite alternate;
+}
+
+.feeds-plugin .skeleton li {
+	padding-block: 14px;
+}
+
+.feeds-plugin .skeleton span {
+	display: block;
+	width: 92%;
+	height: 13px;
+	margin-bottom: 9px;
+	border-radius: 4px;
+	background: var(--line);
+}
+
+.feeds-plugin .skeleton span:nth-last-child(2) {
+	width: 64%;
+}
+
+.feeds-plugin .skeleton span:last-child {
+	width: 38%;
+	height: 10px;
+	margin-block: 14px 4px;
+}
+
+/* Phones are too narrow to fit a readable title next to a picture. */
+@container (min-width: 320px) {
+	.feeds-plugin .article:not(.lead):has(img) {
+		display: grid;
+		grid-template-columns: 1fr 64px;
+		column-gap: 12px;
+	}
+
+	.feeds-plugin .article:not(.lead) img {
+		display: block;
+		grid-row: 1 / 3;
+		grid-column: 2;
+		width: 64px;
+		height: 64px;
+		margin-block: 2px 6px;
+	}
+
+	.feeds-plugin .article:not(.lead) :is(.open, .details) {
+		grid-column: 1;
+	}
+}
+
+@keyframes feeds-plugin-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@keyframes feeds-plugin-appear {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes feeds-plugin-pulse {
+	to {
+		opacity: 0.5;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.feeds-plugin *,
+	.feeds-plugin .pull .refreshing {
+		animation: none;
+		transition: none;
+	}
+}
