@@ -1,5 +1,5 @@
 # Changelog
 
-## 1.0.0
+## 1.0.1
 
 - First release: headlines in the sidebar, your own feeds, topic and source preferences, and support for every Acode language.
