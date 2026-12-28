@@ -1,6 +1,6 @@
 {
 	"name": "acode-plugin-feeds",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"private": true,
 	"description": "Developer blogs and any site you like, in the Acode sidebar",
 	"license": "MIT",

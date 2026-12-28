@@ -5,10 +5,10 @@ import {
 	useState,
 	useSyncExternalStore,
 } from "react";
-import openArticle from "../host/openArticle";
 import { getDirection, getStrings } from "../i18n";
 import type NewsStore from "../news/NewsStore";
 import type { TopicArticle } from "../news/types";
+import readArticle from "../readArticle";
 import ArticleList from "./ArticleList";
 import PullToRefresh from "./PullToRefresh";
 import Skeleton from "./Skeleton";
@@ -152,13 +152,7 @@ export default function App({ store, onOpenSettings, onVisible }: AppProps) {
 		store.toggleSaved(article);
 	}
 
-	async function open({ id, url }: TopicArticle) {
-		try {
-			await openArticle(url);
-			store.markRead(id);
-		} catch (error) {
-			console.error("Feeds:", error);
-			acode.require("toast")(strings.openFailed);
-		}
+	function open(article: TopicArticle) {
+		void readArticle(article, (id) => store.markRead(id));
 	}
 }

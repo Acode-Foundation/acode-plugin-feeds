@@ -7,6 +7,7 @@ import { getStrings } from "./i18n";
 import icon from "./icon.svg";
 import NewsStore from "./news/NewsStore";
 import { areChangedByAcode, getPreferences } from "./preferences";
+import readArticle from "./readArticle";
 import {
 	ADD_FEED,
 	getSettingsItems,
@@ -18,6 +19,7 @@ import css from "./ui/styles.css";
 
 const UNSEEN_CLASS = "feeds-plugin-unseen";
 const ICON_CLASS = "feeds-plugin-icon";
+const READ_EVENT = "feeds-plugin-read";
 /** Lets the editor finish starting before the feeds are downloaded. */
 const STARTUP_DELAY = 3000;
 
@@ -25,6 +27,8 @@ const settings = acode.require("settings");
 const sidebarApps = acode.require("sidebarApps");
 const container = document.createElement("div");
 const style = document.createElement("style");
+/** New headlines that the user has not come across yet. */
+const unseenIds = new Set<string>();
 let root: Root | null = null;
 let store: NewsStore | null = null;
 let settingsPage: SettingsPage | undefined;
@@ -76,6 +80,7 @@ function init(): void {
 	settings.on(`update:${plugin.id}`, onPreferencesChange);
 	document.addEventListener("resume", checkForNews);
 	document.addEventListener("visibilitychange", onVisibilityChange);
+	document.addEventListener(READ_EVENT, onNotifiedRead);
 	startupTimer = setTimeout(checkForNews, STARTUP_DELAY);
 }
 
@@ -83,12 +88,14 @@ function unmount(): void {
 	clearTimeout(startupTimer);
 	document.removeEventListener("resume", checkForNews);
 	document.removeEventListener("visibilitychange", onVisibilityChange);
+	document.removeEventListener(READ_EVENT, onNotifiedRead);
 	settings.off("update:lang", applySettings);
 	settings.off(`update:${plugin.id}`, onPreferencesChange);
 	sidebarApps.remove(plugin.id);
 	root?.unmount();
 	style.remove();
-	document.body.classList.remove(UNSEEN_CLASS);
+	unseenIds.clear();
+	updateDot();
 	root = null;
 	store = null;
 }
@@ -107,14 +114,31 @@ function render(): void {
 async function checkForNews(): Promise<void> {
 	const articles = await store?.refresh();
 	if (!store || !articles?.length || isPanelVisible()) return;
-	document.body.classList.add(UNSEEN_CLASS);
+	for (const { id } of articles) unseenIds.add(id);
+	updateDot();
 	if (!getPreferences().notify) return;
-	const strings = getStrings();
+	const [newest] = articles;
 	acode.pushNotification(
-		strings.newHeadlines.replace("{count}", String(articles.length)),
-		articles[0].title,
-		{ icon: ICON_CLASS, action: openSidebar },
+		getStrings().newHeadlines.replace("{count}", String(articles.length)),
+		newest.title,
+		{ icon: ICON_CLASS, action: () => readArticle(newest, announceRead) },
 	);
+}
+
+/** A notification can outlive the plugin version that sent it, so this tells the current one. */
+function announceRead(id: string): void {
+	document.dispatchEvent(new CustomEvent(READ_EVENT, { detail: id }));
+}
+
+function onNotifiedRead(event: Event): void {
+	const id: string = (event as CustomEvent).detail;
+	store?.markRead(id);
+	unseenIds.delete(id);
+	updateDot();
+}
+
+function updateDot(): void {
+	document.body.classList.toggle(UNSEEN_CLASS, unseenIds.size > 0);
 }
 
 async function onSettingChange(key: string, value: unknown): Promise<void> {
@@ -132,7 +156,8 @@ async function onSettingChange(key: string, value: unknown): Promise<void> {
 }
 
 function onPanelVisible(): void {
-	document.body.classList.remove(UNSEEN_CLASS);
+	unseenIds.clear();
+	updateDot();
 	// Nobody should wait for the startup delay, or find an old error, in an empty panel.
 	const state = store?.getState();
 	if (!state || state.refreshing) return;
@@ -177,18 +202,6 @@ function reopenSettings(): void {
 		?.getListElement()
 		.querySelector(`[data-key="${ADD_FEED}"]`)
 		?.scrollIntoView({ block: "center" });
-}
-
-function openSidebar(): void {
-	// Acode detaches the whole sidebar while it is closed.
-	if (!findSidebarIcon()) acode.exec("toggle-sidebar");
-	findSidebarIcon()?.click();
-}
-
-function findSidebarIcon(): HTMLElement | null {
-	return document.querySelector(
-		`[data-action="sidebar-app"][data-id="${plugin.id}"]`,
-	);
 }
 
 /** Only the phone sidebar covers the page, and only it is on the action stack. */
